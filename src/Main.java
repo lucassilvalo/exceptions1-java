@@ -39,15 +39,12 @@ public class Main {
             checkout = sdf.parse(sc.next());
 
 
-            Date now = new Date();
-            if (checkin.before(now) || checkout.before(now)) {
-                System.out.println("Error in reservation: Reservation dates for update must be future dates. ");
+            String error = reservation.updateDates(checkin, checkout);
+            if (error != null){
+                System.out.println("Error in reservation: " + error);
 
-            } else if (!checkout.after(checkin)) {
-                System.out.println("Error in reservation: Reservation dates for after must be after dates. ");
-
-            }else {
-                reservation.updateDates(checkin, checkout);
+            }
+            else {
                 System.out.println("Reservation: " + reservation);
             }
         }
