@@ -1,6 +1,7 @@
 package model.entities;
 
-import java.security.interfaces.RSAKey;
+import model.exceptions.DomainException;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
@@ -15,7 +16,12 @@ public class Reservation {
 
     public Reservation() {}
 
-    public Reservation(Integer roomNumber, Date checkin, Date checkout) {
+    public Reservation(Integer roomNumber, Date checkin, Date checkout) throws DomainException {
+
+        if (!checkout.after(checkin)) {
+        throw new DomainException("Check out dates must be after check in dates. ");
+        }
+
         this.roomNumber = roomNumber;
         this.checkin = checkin;
         this.checkout = checkout;
@@ -42,18 +48,16 @@ public class Reservation {
         return TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS);
     }
 
-    public String updateDates(Date checkin, Date checkOut) {
+    public void  updateDates(Date checkin, Date checkOut) throws DomainException{
         Date now = new Date();
         if (checkin.before(now) || checkout.before(now)) {
-            return "Reservation dates for update must be future dates. ";
-
+            throw new DomainException("Reservation dates for update must be future dates. ");
         }
         if (!checkout.after(checkin)) {
-            return "Check out dates must be after check in dates. ";
+            throw new DomainException("Check out dates must be after check in dates. ");
         }
         this.checkin = checkin;
         this.checkout = checkOut;
-        return null;
     }
 
     @Override

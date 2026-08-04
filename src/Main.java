@@ -1,4 +1,5 @@
 import model.entities.Reservation;
+import model.exceptions.DomainException;
 
 import java.sql.SQLOutput;
 import java.text.ParseException;
@@ -10,25 +11,21 @@ import java.util.Scanner;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
-    public static void main(String[] args) throws ParseException {
+    public static void main(String[] args) {
 
         Locale.setDefault(Locale.US);
         Scanner sc = new Scanner(System.in);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
 
-        System.out.print("Room number: ");
-        int roomNumber = sc.nextInt();
-        System.out.print("Checkin date (dd/MM/yyyy): ");
-        Date checkin = sdf.parse(sc.next());
-        System.out.print("Checkin date (dd/MM/yyyy): ");
-        Date checkout = sdf.parse(sc.next());
-        System.out.println();
+        try {
+            System.out.print("Room number: ");
+            int roomNumber = sc.nextInt();
+            System.out.print("Checkin date (dd/MM/yyyy): ");
+            Date checkin = sdf.parse(sc.next());
+            System.out.print("Checkin date (dd/MM/yyyy): ");
+            Date checkout = sdf.parse(sc.next());
+            System.out.println();
 
-        if (!checkout.after(checkin)) {
-            System.out.println("Error in reservation: Check-out data must be after Check-in data! "
-                    );
-        }
-        else {
             Reservation reservation = new Reservation(roomNumber, checkin, checkout);
             System.out.println("Reservation: " + reservation);
 
@@ -38,15 +35,17 @@ public class Main {
             System.out.print("Checkin date (dd/MM/yyyy): ");
             checkout = sdf.parse(sc.next());
 
-
-            String error = reservation.updateDates(checkin, checkout);
-            if (error != null){
-                System.out.println("Error in reservation: " + error);
-
-            }
-            else {
-                System.out.println("Reservation: " + reservation);
-            }
+            reservation.updateDates(checkin, checkout);
+            System.out.println("Reservation: " + reservation);
+        }
+        catch (ParseException e) {
+            System.out.println("Invalid date fomat");
+        }
+        catch(DomainException e) {
+            System.out.println("Error in reservation " + e.getMessage());
+        }
+        catch (RuntimeException e){
+            System.out.println("Unexpected error");
         }
         sc.close();
     }
